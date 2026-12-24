@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>עין הסופר: תוכנה לבדיקת סת"ם</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="בדיקת ספרי תורה, מזוזות ותפילין מתוך סריקה: חסרות ויתרות, נגיעות, אותיות שבורות, צורת האות, רווחים ותגים. התוכנה עובדת לבד, ואתם עוברים רק על מה שסומן. כאן גם המדריך המלא.">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="עין הסופר: תוכנה לבדיקת סת&quot;ם">
+<meta property="og:description" content="בדיקת ספרי תורה, מזוזות ותפילין מתוך סריקה, במחשב שלכם.">
+<meta property="og:image" content="https://toradoctor.com/ein-hasofer/img/og.jpg">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face{font-family:Frank;font-weight:500;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-500-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA}
+@font-face{font-family:Frank;font-weight:500;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2011-206F}
+@font-face{font-family:Frank;font-weight:800;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-800-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA}
+@font-face{font-family:Frank;font-weight:800;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2011-206F}
+@font-face{font-family:Assist;font-weight:400;font-display:swap;src:url(fonts/assistant-hebrew-400-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA}
+@font-face{font-family:Assist;font-weight:400;font-display:swap;src:url(fonts/assistant-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2011-206F}
+@font-face{font-family:Assist;font-weight:600;font-display:swap;src:url(fonts/assistant-hebrew-600-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA}
+@font-face{font-family:Assist;font-weight:600;font-display:swap;src:url(fonts/assistant-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2011-206F}
+@font-face{font-family:Assist;font-weight:700;font-display:swap;src:url(fonts/assistant-hebrew-700-normal.woff2);unicode-range:U+0590-05FF,U+200C-2010,U+20AA}
+@font-face{font-family:Assist;font-weight:700;font-display:swap;src:url(fonts/assistant-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2011-206F}
+
+:root{color-scheme:light;--navy:#0f172a;--navy2:#15294d;--gold:#e2b75c;--ink:#161c28;--soft:#4f5b6e;--line:#d5dae3;--red:#c62828;--green:#277246;--amber:#9a5f00}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 Assist,Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:#1d4f91;text-underline-offset:3px}
+h1,h2,h3{font-family:Frank,"Times New Roman",serif;font-weight:800;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,46px)}
+h3{font-size:27px}
+p{margin:0 0 14px;max-width:66ch}
+bdi{white-space:nowrap}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:3px;border-radius:4px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.dark{background:var(--navy);color:#eef2f8}
+.dark a{color:var(--gold)}
+section{padding-block:clamp(56px,8vw,104px)}
+.lead{font-size:20px;color:var(--soft);margin-top:16px}
+
+header{position:sticky;top:0;z-index:9;border-bottom:1px solid #ffffff1c}
+header .wrap{display:flex;align-items:center;gap:26px;min-height:68px}
+header .name{display:flex;align-items:center;gap:12px;font:800 23px Frank,serif;color:#fff;text-decoration:none}
+header .name img{width:42px;height:42px;border-radius:9px}
+header .td{display:flex;align-items:center;gap:10px;direction:ltr;margin-left:auto;padding:0 22px 0 0;font:600 18px Georgia,"Times New Roman",serif;color:#f8fafc;text-decoration:none;border-right:1px solid #ffffff33}
+header .td span{color:var(--gold)}
+header nav{display:flex;gap:24px}
+header nav a{color:#dbe3f0;text-decoration:none;padding:10px 0}
+header nav a:hover{color:var(--gold)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 28px;border-radius:12px;font:700 19px Assist,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.dark .btn.main{background:linear-gradient(135deg,#f3d48a,var(--gold));color:var(--navy)}
+.dark .btn.main:hover{background:#f3d48a}
+.dark .btn.line{border-color:#8494ae;color:#fff}
+.dark .btn.line:hover{border-color:#fff}
+
+.hero{background:radial-gradient(ellipse 80% 60% at 50% 0,#1b2e52,transparent 75%) var(--navy);padding-block:clamp(44px,6vw,76px) 0;overflow:hidden}
+.hero .top{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:center}
+.hero h1{font-size:clamp(54px,9vw,104px);line-height:1}
+.hero p{font-size:clamp(20px,2.2vw,25px);line-height:1.45;margin:22px 0 28px;max-width:36em;color:#dde5f1}
+.hero .free{font-size:20px;margin:18px 0 0}.hero .free b{color:var(--gold)}
+.hero .mark{border-radius:50%;aspect-ratio:1;object-fit:cover}
+.acts{display:flex;flex-wrap:wrap;gap:14px}
+.hero figure{margin:clamp(36px,5vw,60px) 0 0}
+.hero figure img{width:100%;min-height:270px;object-fit:cover;object-position:right top}
+.hero figcaption{background:#5f4530;color:#fff;padding:12px 0;font-size:17px}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px}
+.key span::before{content:"";display:inline-block;width:15px;height:15px;margin-inline-end:8px;vertical-align:-2px;border:3px solid var(--c);background:#fff}
+
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px;margin-top:44px}
+.how .big{font:800 clamp(27px,2.7vw,34px)/1.15 Frank,serif;color:#8a5a10;margin:6px 0 14px}
+.how h3{font-size:21px;color:var(--soft)}
+.how ul,.groups ul{margin:0;padding:0 20px 0 0}.how li{margin-bottom:5px}
+.try2{background:#f1ece3}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 52px;margin-top:44px}
+.groups h3{border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+.groups li{margin-bottom:7px}
+.hand{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:center}
+.hand h2{margin-bottom:24px}.hand p{color:#dde5f1;font-size:20px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pair figure{margin:0}.pair img{width:100%;aspect-ratio:1;object-fit:cover;border:5px solid #4c9a5f;border-radius:6px}
+.pair .bad img{border-color:#e53935}.pair figcaption{color:#eef2f8;font-size:17px;line-height:1.4}
+.claims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:52px}
+.claims h2{margin-bottom:16px}.claims p{font-size:21px;margin:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:52px;margin-top:44px}
+.two img{width:100%;height:300px;object-fit:contain;background:#e9edf4;padding:18px;border-radius:12px;margin-bottom:22px}
+.two h3{margin-bottom:10px}.note{color:var(--soft);font-size:16px}
+.g{border-top:1px solid var(--line)}
+.net{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:64px;align-items:center}
+.net h2{margin-bottom:24px}.net p{color:#dde5f1;font-size:20px}
+.net figure{margin:0;border:1px solid #e2b75c88;border-radius:18px;padding:36px}
+.net figure b{display:block;font:800 clamp(44px,5.6vw,72px)/1 Frank,serif;color:var(--gold)}
+.net figcaption{color:#dde5f1;font-size:18px;margin-top:18px}
+.kinds{margin-top:36px;font-size:20px}
+
+.try{background:#e9edf4}
+.demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;margin-top:36px;align-items:start}
+.case{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:center;padding:16px 0;border-top:1px solid #c3ccda}
+.case:last-child{border-bottom:1px solid #c3ccda}
+.case img{width:240px;height:116px;object-fit:contain;background:#fff;border:1px solid #c3ccda}
+.case b{font-size:19px}
+.ans{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ans button{min-height:44px;padding:6px 18px;font:700 17px Assist,sans-serif;background:#fff;color:var(--c);border:2px solid var(--c);border-radius:6px;cursor:pointer}
+.ans button[aria-pressed=true]{background:var(--c);color:#fff}
+.paper{background:#fff;padding:26px 28px 22px;box-shadow:0 14px 34px #1b2b4a2b;position:sticky;top:96px;min-height:330px}
+.paper h3{font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.paper ul{list-style:none;margin:0;padding:0}
+.paper li{display:grid;grid-template-columns:118px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35}
+.paper li img{width:118px;height:56px;object-fit:contain;border:1px solid var(--line)}
+.paper li i{width:19px;height:19px;border:2px solid var(--ink);border-radius:3px}
+.paper p{color:var(--soft);margin:16px 0 0}
+
+
+.guide{display:grid;grid-template-columns:230px minmax(0,1fr);gap:60px}
+.toc{position:sticky;top:100px;align-self:start}
+.toc ol{margin:0;padding:0 20px 0 0}
+.toc a{display:block;padding:7px 0;text-decoration:none;color:var(--ink)}
+.toc a:hover{text-decoration:underline}
+.step{padding-top:52px;scroll-margin-top:30px}
+.step:first-child{padding-top:0}
+.step h3{margin-bottom:14px}
+.step ol,.step ul{margin:16px 0;padding:0 24px 0 0;max-width:68ch}
+.step li{margin-bottom:9px}
+.step li::marker{font-weight:700}
+.shot{margin:26px 0 6px}
+.shot img{border:1px solid var(--line);border-radius:6px;width:100%}
+.shot.small img{max-width:620px}
+figcaption{font-size:16px;color:var(--soft);margin-top:8px}
+.hero figcaption{margin:0;color:#fff}
+.tip{background:#fdf3dc;padding:16px 20px;border-radius:6px;max-width:72ch;margin:18px 0}
+.tip p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;max-width:720px;margin:18px 0}
+td,th{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+kbd{display:inline-block;min-width:30px;text-align:center;font:700 16px Assist,sans-serif;padding:2px 9px;border:1px solid #9aa5b6;border-bottom-width:3px;border-radius:5px;background:#fff}
+td:first-child{white-space:nowrap;width:9em}
+
+.get{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:start}
+.get .state{font-size:21px;margin:18px 0 24px;color:#dde5f1}
+.get ul{list-style:none;margin:0;padding:0}
+.get li{padding:13px 0;border-top:1px solid #ffffff2b;display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px}
+.get li b{color:var(--gold)}
+
+details{border-top:1px solid var(--line);max-width:860px}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:800 22px/1.3 Frank,serif;padding:18px 0}
+details p{padding-bottom:6px}
+.faq{margin-top:32px}
+
+footer{padding-block:52px 40px}
+footer .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:40px}
+footer p{color:#cfd8e6}
+footer .name{font:800 25px Frank,serif;color:#fff;margin-bottom:6px}
+footer dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0}
+footer dt{color:#aebbd0}footer dd{margin:0}
+.law{margin-top:34px;padding-top:20px;border-top:1px solid #ffffff2b;font-size:16px;max-width:none}
+
+@media(max-width:900px){
+ header nav{display:none}
+ .hero .top{grid-template-columns:1fr}.hero .mark{width:120px;order:-1}
+ .demo,.get,.guide,.how,.net,.hand,footer .cols{grid-template-columns:minmax(0,1fr)}
+ .groups{grid-template-columns:repeat(2,minmax(0,1fr))}.how,.net,.hand{gap:36px}
+ .guide{gap:36px}.toc,.paper{position:static}
+}
+@media(max-width:640px){
+ body{font-size:17px}
+ header .td b{display:none}header .td{padding-right:14px}header .wrap{gap:14px}
+ header .btn{min-height:44px;padding:6px 16px;font-size:17px}
+ .groups,.two,.claims{grid-template-columns:minmax(0,1fr);gap:32px}.two img{height:auto;padding:12px}.net figure{padding:26px 22px}
+ .case{grid-template-columns:minmax(0,1fr);gap:10px}
+ .hero .btn,.get .btn{width:100%}
+ .get li{grid-template-columns:minmax(0,1fr);gap:0}
+ .wide{overflow-x:auto}.wide img{min-width:720px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="dark"><div class="wrap">
+  <a class="name" href="#top"><img src="img/icon.png" alt="" width="42" height="42">עין הסופר</a>
+  <a class="td" href="https://toradoctor.com/" aria-label="Tora Doctor, לאתר הראשי"><img src="img/td-mark.webp" alt="" width="42" height="32"><b>Tora <span>Doctor</span></b></a>
+  <nav aria-label="ראשי"><a href="#how">איך זה עובד</a><a href="#checks">מה נבדק</a><a href="#guide">המדריך</a><a href="#faq">שאלות</a><a href="#contact">קשר</a></nav>
+  <a class="btn main" href="#download">בקרוב</a>
+</div></header>
+
+<main id="top">
+<section class="hero dark">
+  <div class="wrap top">
+    <div>
+      <h1>עין הסופר</h1>
+      <p>תוכנה לבדיקת ספרי תורה, מזוזות ותפילין. לא רק חסרות ויתרות: גם נגיעות, אותיות שבורות וצורת האות. מכניסים סריקה, התוכנה עובדת לבד עד הסוף, ואתם עוברים רק על המקומות שהיא סימנה.</p>
+      <div class="acts"><a class="btn main" href="#download">בקרוב להורדה</a><a class="btn line" href="#guide">איך משתמשים</a></div>
+      <p class="free"><b>התוכנה תעלה לכאן בקרוב, עם 30 ימי שימוש בחינם.</b></p>
+    </div>
+    <img class="mark" src="img/mark.webp" width="340" height="325" alt="הסמל של עין הסופר: עין, קולמוס והאות א">
+  </div>
+  <figure>
+    <img src="img/letters.webp" width="2000" height="729" alt="מסך הבדיקה: אותיות שי&quot;ן מתוך ספר תורה סרוק, זו לצד זו. שתיים מסומנות באדום ואחת בצהוב, ולידן דוגמה מכתב היד של הסופר">
+    <figcaption><div class="wrap key"><b>כל אותיות השי"ן שהתוכנה ביקשה לבדוק, במסך אחד:</b><span style="--c:#e53935">בעיה</span><span style="--c:#f0a800">לא ברור</span><span style="--c:#4c9a5f">כך כותב הסופר הזה</span></div></figcaption>
+  </figure>
+</section>
+
+<section id="free"><div class="wrap claims">
+  <div><h2>לא מחזיקה אתכם מול המסך</h2><p>לוחצים פעם אחת והולכים לעבוד על דבר אחר. התוכנה חותכת, קוראת ובודקת לבד, גם במשך הלילה. חוזרים כשרשימת הממצאים מוכנה.</p></div>
+  <div><h2>עובדת בלי אינטרנט</h2><p>כל הבדיקה נעשית במחשב שלכם. לא צריך חיבור, ולא מעלים את סריקות הספר לשום אתר.</p></div>
+</div></section>
+
+<section class="g" id="how"><div class="wrap">
+  <h2>סורקים, משאירים לעבוד, עוברים על הממצאים</h2>
+  <div class="how">
+    <div><h3>סריקה</h3><p class="big">שעה עד שעה וחצי</p><p>לדיוק הטוב ביותר אנחנו ממליצים היום על <b>סורק ידני</b> ברזולוציה גבוהה. סריקת ספר תורה שלם לוקחת בערך שעה עד שעה וחצי.</p></div>
+    <div><h3>בדיקה</h3><p class="big">בלי התערבות</p><p>בוחרים את התיקייה ולוחצים פעם אחת. מכאן התוכנה עושה הכול בעצמה:</p>
+      <ul><li>מיישרת וחותכת לעמודים</li><li>מתריעה על סריקה מטושטשת, על עמוד חסר ועל עמוד כפול</li><li>לומדת את כתב היד של הסופר</li><li>בודקת כל עמוד ומכינה את הממצאים</li></ul></div>
+    <div><h3>הכרעה</h3><p class="big">רק מה שסומן</p><p>במקום לחפש לאורך כל הספר, עוברים על רשימה של מקומות מוגדרים. בכל מקום רואים את האות, את השורה ומה הבעיה, מחליטים, ומדפיסים דוח תיקונים.</p></div>
+  </div>
+</div></section>
+
+<section class="dark" id="hand"><div class="wrap hand">
+  <div>
+    <h2>כל סופר נמדד לפי הכתב שלו</h2>
+    <p>לכל סופר יד משלו. אות רגילה לגמרי אצל סופר אחד יכולה להיראות משונה ליד גופן אידיאלי, והשוואה כזאת מולידה אזהרות סרק.</p>
+    <p>לכן התוכנה לא מתחילה מגופן. קודם היא לומדת את האותיות של הסופר מתוך הספר עצמו, ואז משווה כל אות לאותיות האחרות שלו. כך בולט מה שחורג באמת, ולא מה שפשוט נכתב בסגנון אחר.</p>
+    <p>הנוסח נבדק מול נוסח התורה, וגבולות הלכתיים קבועים, כמו אורך ורוחב בקולמוסים, נשארים שווים לכולם.</p>
+  </div>
+  <div class="pair">
+    <figure><img loading="lazy" src="img/own.webp" width="326" height="308" alt="האות שי&quot;ן כפי שהסופר כותב אותה בדרך כלל"><figcaption>כך כותב הסופר הזה</figcaption></figure>
+    <figure class="bad"><img loading="lazy" src="img/found.webp" width="420" height="396" alt="שי&quot;ן מאותו ספר, שהדיו באחד מראשיה דהוי"><figcaption>אותה אות באותו ספר, סומנה לבדיקה</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="try2" id="checks"><div class="wrap">
+  <h2>הנוסח הוא רק ההתחלה</h2>
+  <p class="lead">ספר יכול להיות שלם בכל אותיותיו ועדיין לדרוש תיקון. לכן בדיקה מלאה נכנסת גם לפרטים של כל אות.</p>
+  <div class="groups">
+    <div><h3>הנוסח</h3><ul>
+      <li><b>חסרות ויתרות:</b> אות או מילה שחסרה או נוספה</li>
+      <li><b>מוחלפות:</b> אות שנכתבה במקום אחרת</li></ul></div>
+    <div><h3>נגיעות</h3><ul>
+      <li>בין אות לאות, גם כשהחיבור דק</li>
+      <li>בין שורה לשורה</li>
+      <li>רגל של ה או ק שנוגעת בגג</li>
+      <li>בתוך האות, למשל יו"ד של א שנוגעת בגוף, בסריקה של <bdi>1200 DPI</bdi></li></ul></div>
+    <div><h3>אותיות שבורות</h3><ul>
+      <li>חלק של אות שהתנתק</li>
+      <li>הפסק בדיו באמצע האות</li>
+      <li>צוואר של ל שנפרד מהגוף</li></ul></div>
+    <div><h3>צורת האות</h3><ul>
+      <li>אות שנראית כמו אחרת: ר ו־ד, ב ו־כ</li>
+      <li>ו ארוכה או קצרה מדי, ראש רחב מדי</li>
+      <li>קוץ דר"ת ביו"ד, בסריקה חדה</li></ul></div>
+    <div><h3>רווחים ופרשיות</h3><ul>
+      <li>רווח גדול בתוך מילה</li>
+      <li>מילים צמודות מדי</li>
+      <li>פרשיות פתוחות וסתומות</li></ul></div>
+    <div><h3>תגים</h3><ul>
+      <li>תגים שהתנתקו מן האות</li></ul></div>
+  </div>
+  <p class="kinds"><b>לספרי תורה, למזוזות ולתפילין.</b> אפשר לבחור בדיקה מלאה או רק חלק מהסוגים. מגילת אסתר תתווסף בהמשך.</p>
+</div></section>
+
+<section class="dark" id="net"><div class="wrap net">
+  <div>
+    <h2>רשת עצבית שקוראת כל מילה</h2>
+    <p>בספרי תורה התוכנה קוראת את הכתוב כמו קורא שאינו יודע מה אמור להיות שם, ורק אחר כך משווה לנוסח. כך טעות לא נבלעת מתוך הרגל.</p>
+    <p>גם הקריאה מתאימה את עצמה לכתב היד שבספר, ומילה שלא נקראה בוודאות מסומנת לבדיקה.</p>
+    <p>הפיתוח נמשך כל הזמן, והבדיקה משתפרת מגרסה לגרסה.</p>
+  </div>
+  <figure><b>114 מתוך 114</b><figcaption>טעויות בנוסח שהכנסנו בכוונה לעמודים סרוקים, והתוכנה מצאה את כולן. העמודים לא שימשו אותנו בפיתוח. המבחן נערך בדצמבר 2026 ובדק חסרות, יתרות ומוחלפות בלבד.</figcaption></figure>
+</div></section>
+
+<section class="try" id="try"><div class="wrap">
+  <h2>נסו בעצמכם</h2>
+  <p class="lead">כך נראית העבודה: התוכנה מראה מקום, אתם מחליטים, והדוח נכתב לבד. ארבעת המקומות לקוחים מסריקה אמיתית.</p>
+  <div class="demo">
+    <div id="cases"></div>
+    <div class="paper" aria-live="polite"><h3>דוח תיקונים</h3><ul id="rows"></ul><p id="sum">עוד לא סימנתם «בעיה». כל מקום שתסמנו יופיע כאן, עם תמונה ומשבצת לסימון אחרי התיקון.</p></div>
+  </div>
+</div></section>
+
+<section id="more"><div class="wrap">
+  <h2>מהסימון ועד התיקון</h2>
+  <div class="two">
+    <div><img loading="lazy" src="img/rows.webp" width="604" height="386" alt="קטע מדוח: כותרת העמוד עם מילותיו הראשונות, ותחתיה תמונות של אותיות עם מספר שורה, המילה המסומנת ומה הבעיה">
+      <h3>דוח שאפשר לתקן לפיו</h3><p>תמונה של כל מקום, עמוד, שורה, מילה ומה הבעיה.</p></div>
+    <div><img loading="lazy" src="img/fixed.webp" width="826" height="336" alt="אותה אות לפני התיקון ואחריו, זו ליד זו">
+      <h3>רואים שהתיקון נעשה</h3><p>סורקים שוב את העמוד, ורואים כל מקום לפני ואחרי. <span class="note">התיקון בתמונה צויר לצורך ההדגמה.</span></p></div>
+  </div>
+</div></section>
+
+<section class="g" id="guide"><div class="wrap">
+  <h2>המדריך המלא</h2>
+  <p class="lead" style="margin-bottom:48px">כך תעבדו עם התוכנה כשתעלה לכאן, מההתקנה הראשונה ועד הבדיקה שאחרי התיקון.</p>
+  <div class="guide">
+    <nav class="toc" aria-label="פרקי המדריך"><ol>
+      <li><a href="#g-install">התקנה והפעלה</a></li><li><a href="#g-scan">הכנת הסריקות</a></li><li><a href="#g-start">התחלת בדיקה</a></li><li><a href="#g-run">בזמן הבדיקה</a></li><li><a href="#g-review">מעבר על הממצאים</a></li><li><a href="#g-report">הדוח</a></li><li><a href="#g-after">בדיקה אחרי תיקון</a></li><li><a href="#g-more">עוד כלים</a></li><li><a href="#g-help">אם משהו השתבש</a></li>
+    </ol></nav>
+    <div>
+
+      <article class="step" id="g-install"><h3>1. התקנה והפעלה</h3>
+        <ol>
+          <li>הורידו את קובץ ההתקנה <a href="#download">מהדף הזה</a> ופתחו אותו. על שולחן העבודה ייווצר קיצור דרך «עין הסופר».</li>
+          <li>בפתיחה הראשונה יופיע <b>מספר המחשב</b>. לחצו «העתק» ושלחו לנו אותו בוואטסאפ או במייל.</li>
+          <li>תקבלו מאיתנו <b>קוד הפעלה</b> ל־30 ימי שימוש בחינם. הדביקו אותו בחלון ולחצו «הפעל».</li>
+        </ol>
+        <figure class="shot small"><img loading="lazy" src="img/activate.webp" width="1000" height="571" alt="חלון ההפעלה: מספר המחשב, כפתור העתק, שדה לקוד ההפעלה וכפתור הפעל"><figcaption>חלון ההפעלה. מספר המחשב כאן הוא דוגמה.</figcaption></figure>
+        <p>הקוד מתאים למחשב אחד ותקף לתקופה מוגבלת. לקראת סוף התקופה התוכנה מציגה כמה ימים נשארו.</p>
+      </article>
+
+      <article class="step" id="g-scan"><h3>2. הכנת הסריקות</h3>
+        <ul>
+          <li>אנחנו ממליצים על <b>סורק ידני</b>. סריקת ספר תורה לוקחת בערך שעה עד שעה וחצי. מצלמה וטלפון אינם מתאימים.</li>
+          <li>סרקו ב־<bdi>600 DPI</bdi> לפחות. לנגיעות בתוך האות, לסדקים דקים ולקוץ של יו"ד צריך <bdi>1200 DPI</bdi>.</li>
+          <li>שמרו כ־<bdi>JPG</bdi>, <bdi>PNG</bdi> או <bdi>TIF</bdi>, ואל תקטינו את הקבצים אחר כך.</li>
+          <li>פתחו <b>תיקייה נפרדת לכל ספר</b>, ותנו לקבצים מספרים לפי הסדר: <bdi>001, 002, 003</bdi>.</li>
+        </ul>
+        <p>אין צורך לחתוך את הסריקות לעמודים. התוכנה עושה את זה לבד. אם כבר חתכתם, היא מזהה גם את זה.</p>
+      </article>
+
+      <article class="step" id="g-start"><h3>3. התחלת בדיקה</h3>
+        <ol>
+          <li>כתבו את שם הלקוח ואת שם הספר. טלפון, תאריך מסירה והערות אינם חובה.</li>
+          <li>לחצו «בחר תיקיית סריקות» ובחרו את התיקייה.</li>
+          <li>בחרו סוג: ספר תורה, מזוזות או תפילין.</li>
+          <li>בחרו מה לבדוק: «בדיקה מלאה», «רק חסרות ויתרות» או «בחירה אחרת».</li>
+          <li>לחצו <b>«התחל בדיקה»</b>.</li>
+        </ol>
+        <figure class="shot wide"><img loading="lazy" src="img/start.webp" width="1600" height="944" alt="המסך הראשי: מימין טופס בדיקה חדשה, משמאל רשימת הלקוחות והבדיקות"><figcaption>המסך הראשי. מימין בדיקה חדשה, משמאל כל הלקוחות והספרים. השמות הם דוגמה.</figcaption></figure>
+      </article>
+
+      <article class="step" id="g-run"><h3>4. בזמן הבדיקה</h3>
+        <p>המסך מראה באיזה שלב הבדיקה ומתי היא צפויה להסתיים. אפשר להתחיל לעבור על עמודים שכבר נבדקו, בלי לחכות לסוף.</p>
+        <ul>
+          <li><b>כמה ספרים ברצף:</b> חזרו למסך הראשי, מלאו ספר נוסף ולחצו «הוסף לתור». הוא יתחיל לבד.</li>
+          <li><b>עצרתם או שהמחשב כבה?</b> לחצו «המשך» ליד הספר. הבדיקה ממשיכה מאותו מקום.</li>
+          <li><b>חיתוך לא בטוח או סריקה מטושטשת:</b> התוכנה מציגה אותם בסוף, ואפשר לתקן את החיתוך או להחליף את הסריקה.</li>
+        </ul>
+        <div class="tip"><p>לפני בדיקה ארוכה חברו את המחשב לחשמל וכבו את מצב השינה של Windows.</p></div>
+      </article>
+
+      <article class="step" id="g-review"><h3>5. מעבר על הממצאים</h3>
+        <p>לחצו «פתח דוח». לכל מקום שסומן יש שלוש תשובות:</p>
+        <ul>
+          <li><b style="color:var(--red)">בעיה:</b> צריך תיקון. המקום ייכנס לדוח.</li>
+          <li><b style="color:var(--green)">כשר:</b> האות בסדר.</li>
+          <li><b style="color:var(--amber)">לא ברור:</b> אי אפשר להכריע מהסריקה, וצריך לבדוק על הקלף.</li>
+        </ul>
+        <p>יש שתי דרכים לעבוד, ואפשר לעבור ביניהן בכל רגע.</p>
+        <p><b>«פשוט»</b> מראה רק את האותיות שסומנו, זו לצד זו. לוחצים על אות שיש בה בעיה, ואז מקש <kbd>2</kbd> מסמן את כל השאר ככשר ועובר לעמוד הבא. לחיצה כפולה מגדילה את האות עם השורה שלה.</p>
+        <p><b>«עמוד»</b> מראה את העמוד השלם עם הסימונים במקומם. כאן אפשר גם להוסיף מקום שמצאתם בעצמכם: «ממצא שלי».</p>
+        <figure class="shot wide"><img loading="lazy" src="img/page.webp" width="1400" height="706" alt="תצוגת עמוד: במרכז העמוד הסרוק מוגדל, משמאל האות, השורה מן הנוסח וכפתורי ההחלטה, מימין סוגי הבדיקות ורשימת העמודים"><figcaption>תצוגת «עמוד»: הסריקה במרכז, ההחלטה משמאל, סוגי הבדיקות והעמודים מימין.</figcaption></figure>
+        <table><caption style="text-align:start;font-weight:700">מקשים שחוסכים זמן</caption><tbody>
+          <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>בעיה, כשר, לא ברור</td></tr>
+          <tr><td><kbd>4</kbd> עד <kbd>9</kbd></td><td>בעיה עם שם, למשל «אות שבורה» או «נגיעה»</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>הממצא הבא, בתצוגת «עמוד»</td></tr>
+          <tr><td><kbd>N</kbd> <kbd>P</kbd></td><td>העמוד הבא, העמוד הקודם</td></tr>
+          <tr><td><kbd>U</kbd></td><td>ביטול ההחלטה האחרונה</td></tr>
+          <tr><td><kbd>?</kbd></td><td>כל המקשים</td></tr>
+        </tbody></table>
+        <p>כל החלטה נשמרת מיד. כשתפתחו את הספר שוב, תחזרו למקום שבו הפסקתם.</p>
+      </article>
+
+      <article class="step" id="g-report"><h3>6. הדוח</h3>
+        <p>לחצו על הכפתור הירוק <b>«דוח ללקוח»</b>. הדוח מוכן להדפסה או לשמירה כ־<bdi>PDF</bdi>, ובו רק המקומות שסימנתם «בעיה»: תמונה של האות, עמוד ושורה, המילים שסביבה, מה לתקן, ומשבצת לסימון אחרי התיקון.</p>
+        <p>בכפתור «⋯» שלידו אפשר לבחור עמודים וסוגים, ולהוסיף הערות או מקומות שסומנו «לא ברור».</p>
+        <figure class="shot wide"><img loading="lazy" src="img/report.webp" width="1216" height="1094" alt="חלק מדוח תיקונים: שתי עמודות של תמונות אותיות, ליד כל אחת מספר עמוד ושורה, המילה המסומנת, סוג הבעיה ומשבצת"><figcaption>חלק מדף ראשון של דוח.</figcaption></figure>
+      </article>
+
+      <article class="step" id="g-after"><h3>7. בדיקה אחרי תיקון</h3>
+        <ol>
+          <li>הכינו את «דוח ללקוח» <b>לפני</b> שאתם מחליפים סריקות. כך התוכנה שומרת את התמונות של לפני התיקון.</li>
+          <li>סרקו שוב את העמודים שתוקנו.</li>
+          <li>במסך הראשי לחצו «⋯» ליד הספר ובחרו «החלפה של עמוד». רק העמוד הזה נבדק מחדש, וההחלטות בשאר העמודים נשארות.</li>
+          <li>פתחו את הדוח. התוכנה מציגה כל תיקון, «היה» ליד «עכשיו», ואתם מסמנים «תוקן» או «לא תוקן».</li>
+        </ol>
+        <figure class="shot wide"><img loading="lazy" src="img/after.webp" width="1372" height="730" alt="חלון בדיקה אחרי תיקון: בכל שורה תמונת האות לפני ואחרי, וכפתורי תוקן ולא תוקן"><figcaption>השוואה של לפני ואחרי. השברים והתיקונים בתמונה הזאת צוירו לצורך ההדגמה.</figcaption></figure>
+      </article>
+
+      <article class="step" id="g-more"><h3>8. עוד כלים</h3>
+        <ul>
+          <li><b>סימון מסירה:</b> אחרי הדוח אפשר לסמן «נמסר ללקוח», והספר יורד לסוף הרשימה.</li>
+          <li><b>כפתורים משלכם:</b> אם אתם כותבים אותה הערה שוב ושוב, שמרו אותה ככפתור.</li>
+          <li><b>חיתוך ידני:</b> לסריקה עקומה או בעייתית, בתפריט.</li>
+        </ul>
+      </article>
+
+      <article class="step" id="g-help"><h3>9. אם משהו השתבש</h3>
+        <ul>
+          <li><b>הבדיקה נעצרה עם שגיאה:</b> פתחו בתפריט את «קובץ יומן» ושלחו לנו אותו.</li>
+          <li><b>«הקוד הונפק למחשב אחר»:</b> שלחו לנו את מספר המחשב שמופיע על המסך.</li>
+          <li><b>«שעון המחשב הוחזר לאחור»:</b> תקנו את התאריך והשעה ב־Windows.</li>
+          <li><b>יותר מדי סימונים בעמוד אחד:</b> בדרך כלל הסריקה מטושטשת או חתוכה. סרקו את העמוד שוב והחליפו אותו.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</div></section>
+
+<section class="dark" id="download"><div class="wrap get">
+  <div>
+    <h2>התוכנה תעלה לכאן בקרוב</h2>
+    <p class="state" id="dlState">גם פרטי המחיר יפורסמו בזמן הקרוב. כתבו לנו, ונודיע לכם ברגע שאפשר יהיה להוריד.</p>
+    <a class="btn main" id="dlBtn" href="https://wa.me/4917661261450">כתבו לנו בוואטסאפ</a>
+  </div>
+  <ul>
+    <li><b>מחשב</b><span>Windows, גרסת 64 ביט</span></li>
+    <li><b>אינטרנט</b><span>לא נדרש לבדיקה. הסריקות נשארות במחשב שלכם.</span></li>
+    <li><b>סריקות</b><span>מסורק, <bdi>600 DPI</bdi> ומעלה</span></li>
+    <li><b>30 ימים בחינם</b><span>שולחים לנו את מספר המחשב ומקבלים קוד אישי, <a href="#g-install">כך מקבלים אותו</a></span></li>
+    <li><b>מחיר</b><span>הפרטים יפורסמו בקרוב</span></li>
+    <li><b>שפה</b><span>עברית</span></li>
+  </ul>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>שאלות נפוצות</h2>
+  <div class="faq">
+    <details open><summary>האם התוכנה מחליפה מגיה?</summary><p>לא. היא מסמנת מקומות שכדאי לבדוק, ואינה פוסקת. מקום שהתוכנה לא סימנה אינו מוחזק ככשר רק בגלל זה, ובדיקת מגיה בעין היא חובה. במקרי ספק שואלים מורה הוראה.</p></details>
+    <details><summary>האם יש סימונים מיותרים?</summary><p>כן. כשיש ספק, התוכנה מעדיפה לשאול. לכן הוספנו דרך מהירה: מסמנים רק את הבעיות, ומקש אחד מסמן את כל השאר ככשר.</p></details>
+    <details><summary>האם נגיעות וסדקים דקים מאוד תמיד מתגלים?</summary><p>לא תמיד. נגיעה בתוך האות וסדק דק תלויים מאוד בחדות הסריקה, ולכן אנחנו ממליצים על <bdi>1200 DPI</bdi>. את החלק הזה אנחנו ממשיכים לפתח.</p></details>
+    <details><summary>מתי אפשר יהיה להוריד, וכמה זה עולה?</summary><p>התוכנה תעלה לדף הזה בקרוב, וגם פרטי המחיר יפורסמו כאן בזמן הקרוב. 30 הימים הראשונים בחינם.</p></details>
+    <details><summary>איך מקבלים 30 ימים בחינם?</summary><p>כשהתוכנה תעלה לכאן, מתקינים את התוכנה, שולחים לנו את מספר המחשב שמופיע בפתיחה הראשונה, ומקבלים קוד ל־30 ימים. להמשך השימוש אחרי 30 הימים כתבו לנו.</p></details>
+    <details><summary>האם התוכנה לומדת מהסריקות שלי?</summary><p>היא מתאימה את עצמה לכתב היד של הספר שנבדק, במחשב שלכם בלבד. השיפורים מגיעים בגרסאות חדשות, ולא מהקבצים שלכם.</p></details>
+    <details><summary>אפשר לצלם בטלפון?</summary><p>לא. בצילום אין מספיק פרטים לסדקים דקים ולנגיעות. צריך סורק, ועדיף סורק ידני.</p></details>
+    <details><summary>כמה זמן לוקחת הבדיקה?</summary><p>ספר תורה שלם לוקח כמה שעות. הזמן תלוי במחשב ובגודל הסריקות. אפשר להכניס כמה ספרים לתור ולהשאיר ללילה.</p></details>
+    <details><summary>לאן נשלחות הסריקות?</summary><p>לשום מקום. הבדיקה כולה נעשית במחשב שלכם, ואלינו מגיע רק מה שאתם בוחרים לשלוח.</p></details>
+    <details><summary>אפשר להעביר את התוכנה למחשב אחר?</summary><p>הקוד מתאים למחשב אחד. אם החלפתם מחשב, כתבו לנו.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer class="dark" id="contact"><div class="wrap">
+  <div class="cols">
+    <div><p class="name">Tora Doctor</p><p>חברה לפיתוח תוכנה לבדיקת סת"ם</p><p><a href="https://toradoctor.com/">toradoctor.com</a></p></div>
+    <dl>
+      <dt>וואטסאפ</dt><dd><a href="https://wa.me/4917661261450"><bdi dir="ltr">+49 176 61261450</bdi></a></dd>
+      <dt>לשיחות</dt><dd><a href="tel:+972584664488"><bdi dir="ltr">+972 58 466 4488</bdi></a></dd>
+      <dt>אימייל</dt><dd><a href="mailto:app@toradoctor.com"><bdi>app@toradoctor.com</bdi></a></dd>
+    </dl>
+  </div>
+  <p class="law">התוכנה מסמנת מקומות שכדאי לבדוק, ואין זה פסק הלכה. ההכרעה בידי המגיה, ובמקרי ספק בידי מורה הוראה. הרישיון אישי, ואין להעביר את התוכנה או את קוד ההפעלה לאחרים.</p>
+</div></footer>
+
+<script>
+{
+  // ההורדה: כשקובץ ההתקנה מוכן, ממלאים כאן כתובת, גרסה וגודל. הכפתור והטקסט מתחלפים לבד.
+  const DOWNLOAD = { url: '', version: '', size: '' };
+  if (DOWNLOAD.url) {
+    document.getElementById('dlBtn').href = DOWNLOAD.url;
+    document.querySelector('#download h2').textContent = '30 ימים בחינם';
+    document.getElementById('dlBtn').textContent = 'הורדת קובץ ההתקנה';
+    document.getElementById('dlState').textContent = ['גרסה ' + DOWNLOAD.version, DOWNLOAD.size].filter(Boolean).join(', ') + '. אחרי ההתקנה שלחו לנו את מספר המחשב, ותקבלו קוד ל־30 ימי שימוש בחינם.';
+  }
+
+  const CASES = [
+    ['d1', 'נגיעה בין שורות: צ–ל', 'עמוד 4, שורה 9'],
+    ['d2', 'ל: הצוואר מנותק', 'עמוד 2, שורה 9'],
+    ['d3', 'אות שבורה: ת', 'עמוד 3, שורה 15'],
+    ['d4', 'ר נראית כמו ד', 'עמוד 1, שורה 1'],
+  ];
+  const ANS = [['bad', 'בעיה', '#c62828'], ['ok', 'כשר', '#277246'], ['unsure', 'לא ברור', '#9a5f00']];
+  const got = {}, box = document.getElementById('cases');
+  box.innerHTML = CASES.map(([id, what, where]) => `<div class="case" data-id="${id}"><img src="img/${id}.webp" alt="האות שסומנה: ${what}"><div><b>${what}</b><br>${where}<div class="ans" role="group" aria-label="${what}">${ANS.map(([a, t, c]) => `<button type="button" data-a="${a}" style="--c:${c}" aria-pressed="false">${t}</button>`).join('')}</div></div></div>`).join('');
+  const empty = document.getElementById('sum').textContent;
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.closest('.case').dataset.id; got[id] = got[id] === b.dataset.a ? '' : b.dataset.a;
+    for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x.dataset.a === got[id]);
+    const bad = CASES.filter(c => got[c[0]] === 'bad'), un = CASES.filter(c => got[c[0]] === 'unsure').length, done = CASES.filter(c => got[c[0]]).length;
+    document.getElementById('rows').innerHTML = bad.map(([i, what, where]) => `<li><img src="img/${i}.webp" alt=""><span><b>${what}</b><br>${where}</span><i></i></li>`).join('');
+    document.getElementById('sum').textContent = !done ? empty : [bad.length ? (bad.length === 1 ? 'מקום אחד לתיקון.' : bad.length + ' מקומות לתיקון.') : 'אין מקומות לתיקון.', un ? (un === 1 ? 'מקום אחד לבדיקה על הקלף.' : un + ' מקומות לבדיקה על הקלף.') : '', done < CASES.length ? (CASES.length - done === 1 ? 'נשאר מקום אחד בלי החלטה.' : 'נשארו ' + (CASES.length - done) + ' מקומות בלי החלטה.') : 'סיימתם את כל המקומות.'].filter(Boolean).join(' ');
+  });
+}
+</script>
+</body>
+</html>
